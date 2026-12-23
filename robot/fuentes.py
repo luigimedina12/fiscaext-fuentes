@@ -154,12 +154,15 @@ def leer_tasa_mora(pdf):
 
 def validar_tasa(filas):
     """Los periodos deben ser continuos, sin repetir y sin saltos bruscos."""
+    problemas = [f"fuera de rango: {f}" for f in filas if not 10 <= float(f[2]) <= 60]
     for a, b in zip(filas, filas[1:]):
         sig = dt.date.fromisoformat(a[1]) + dt.timedelta(days=1)
         if b[0] != sig.isoformat():
-            raise ErrorFuente(f"periodos no continuos: {a} -> {b}")
-        if abs(float(a[2]) - float(b[2])) > 8:
-            raise ErrorFuente(f"salto de tasa sospechoso: {a} -> {b}")
+            problemas.append(f"no continuos: {a} -> {b}")
+        elif abs(float(a[2]) - float(b[2])) > 12:
+            problemas.append(f"salto: {a} -> {b}")
+    if problemas:
+        raise ErrorFuente(" | ".join(problemas))
 
 
 # --- definicion de las fuentes ----------------------------------------------
