@@ -131,6 +131,14 @@ def leer_autorretenedores(pdf):
 
 
 TASA_DESDE = 2007
+# Fechas mal escritas en el PDF de la DIAN: (desde, hasta) publicado -> corregido
+TASA_ERRATAS = {
+    ("2008-09-01", "2008-12-31"): ("2008-10-01", "2008-12-31"),
+    ("2014-10-01", "2015-12-31"): ("2014-10-01", "2014-12-31"),
+    ("2017-07-01", "2017-08-30"): ("2017-07-01", "2017-08-31"),
+}
+# Tasa transitoria del 50 % (Ley 2277 de 2022, art. 91): convive con la ordinaria
+TRANSITORIA = ("2022-12-13", "2023-06-30")
 
 
 def leer_tasa_mora(pdf):
@@ -146,16 +154,28 @@ def leer_tasa_mora(pdf):
             m = re.fullmatch(r"(\d{1,3}(?:[.,]\d+)?)\s*%?", limpio(f[2]))
             if not (re.match(r"\d{4}-", desde) and re.match(r"\d{4}-", hasta) and m):
                 raise ErrorFuente(f"fila de tasa no legible: {f}")
-            filas.append([desde, hasta, m.group(1).replace(",", "."),
-                          limpio(f[3]) if len(f) > 3 else ""])
-    filas.sort()
+            obs = limpio(f[3]) if len(f) > 3 else ""
+            if (desde, hasta) in TASA_ERRATAS:
+                nota = f"Fecha corregida; la DIAN publica {desde} a {hasta}"
+                desde, hasta = TASA_ERRATAS[desde, hasta]
+                obs = f"{obs}. {nota}" if obs else nota
+            filas.append([desde, hasta, m.group(1).replace(",", "."), "ORDINARIA", obs])
+    for f in filas:
+        if TRANSITORIA[0] <= f[0] and f[1] <= TRANSITORIA[1] and any(
+                g[0] <= f[0] and f[1] <= g[1] and abs(float(g[2]) / 2 - float(f[2])) < 0.02
+                for g in filas):
+            f[3] = "TRANSITORIA"
+    filas.sort(key=lambda f: (f[3], f[0]))
     return filas
 
 
 def validar_tasa(filas):
     """Los periodos deben ser continuos, sin repetir y sin saltos bruscos."""
+    if {f[3] for f in filas} != {"ORDINARIA", "TRANSITORIA"}:
+        raise ErrorFuente("falta la tasa ordinaria o la transitoria")
     problemas = [f"fuera de rango: {f}" for f in filas if not 10 <= float(f[2]) <= 60]
-    for a, b in zip(filas, filas[1:]):
+    ordinarias = [f for f in filas if f[3] == "ORDINARIA"]
+    for a, b in zip(ordinarias, ordinarias[1:]):
         sig = dt.date.fromisoformat(a[1]) + dt.timedelta(days=1)
         if b[0] != sig.isoformat():
             problemas.append(f"no continuos: {a} -> {b}")
@@ -182,7 +202,7 @@ FUENTES = [
          cols=["NIT", "RAZON_SOCIAL", "RESOLUCION", "FECHA_RESOLUCION"]),
     dict(archivo="tasa_mora.csv", web="/normatividad", carpeta="/normatividad/TIM",
          nombre=r"moratorio|otros documentos", leer=leer_tasa_mora, minimo=120, intentos=6,
-         validar=validar_tasa, cols=["DESDE", "HASTA", "TASA_EA", "OBSERVACIONES"]),
+         validar=validar_tasa, cols=["DESDE", "HASTA", "TASA_EA", "TIPO", "OBSERVACIONES"]),
 ]
 
 
