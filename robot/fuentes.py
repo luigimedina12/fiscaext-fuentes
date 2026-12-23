@@ -64,7 +64,7 @@ def tablas(pdf):
 # --- lectura de cada lista -------------------------------------------------
 
 def leer_proveedores(pdf):
-    filas, obs, visto = [], None, False
+    filas, obs, visto, estado = [], None, False, "VIGENTE"
     for tabla in tablas(pdf):
         for f in tabla:
             n = [norm(c) for c in f]
@@ -75,13 +75,20 @@ def leer_proveedores(pdf):
                 obs = n.index("OBSERVACION") if "OBSERVACION" in n else None
                 visto = True
                 continue
-            if not any(n):
+            llenas = [x for x in n if x]
+            if len(llenas) == 1 and len(llenas[0]) > 25:  # titulo de seccion
+                estado = "LEVANTADO" if "LEVANTAD" in llenas[0] else "VIGENTE"
+                print(f"  proveedores: seccion {estado}: {llenas[0]}")
+                continue
+            if not llenas:
                 continue
             nit = documento(f[1]) if len(f) > 6 else ""
             if not visto or len(nit) < 5:
                 raise ErrorFuente(f"fila sin NIT legible: {f}")
             filas.append([nit, limpio(f[2]), limpio(f[3]), fecha_iso(f[4]), limpio(f[0]),
-                          limpio(f[5]), fecha_iso(f[6]), limpio(f[obs]) if obs else ""])
+                          limpio(f[5]), fecha_iso(f[6]), limpio(f[obs]) if obs else "", estado])
+    if not {"VIGENTE", "LEVANTADO"} <= {x[-1] for x in filas}:
+        raise ErrorFuente("no se distinguen vigentes y levantados")
     return filas
 
 
@@ -123,6 +130,9 @@ def leer_autorretenedores(pdf):
     return filas
 
 
+TASA_DESDE = "2007-01-01"
+
+
 def leer_tasa_mora(pdf):
     filas = []
     for tabla in tablas(pdf):
@@ -130,6 +140,8 @@ def leer_tasa_mora(pdf):
             if len(f) < 3 or norm(f[0]) == "DESDE" or not any(norm(c) for c in f):
                 continue
             desde, hasta = fecha_iso(f[0]), fecha_iso(f[1])
+            if re.match(r"\d{4}-", hasta) and hasta < TASA_DESDE:
+                continue  # los periodos viejos traen fechas mal escritas y no se usan
             m = re.fullmatch(r"(\d{1,3}(?:[.,]\d+)?)\s*%?", limpio(f[2]))
             if not (re.match(r"\d{4}-", desde) and re.match(r"\d{4}-", hasta) and m):
                 raise ErrorFuente(f"fila de tasa no legible: {f}")
@@ -140,11 +152,8 @@ def leer_tasa_mora(pdf):
 
 
 def validar_tasa(filas):
-    """Desde 2006 (Ley 1066) los periodos deben ser continuos y sin repetir."""
-    rec = [f for f in filas if f[0] >= "2007-01-01"]
-    if len(rec) < 100:
-        raise ErrorFuente(f"solo {len(rec)} periodos desde 2007")
-    for a, b in zip(rec, rec[1:]):
+    """Los periodos deben ser continuos, sin repetir y sin saltos bruscos."""
+    for a, b in zip(filas, filas[1:]):
         sig = dt.date.fromisoformat(a[1]) + dt.timedelta(days=1)
         if b[0] != sig.isoformat():
             raise ErrorFuente(f"periodos no continuos: {a} -> {b}")
@@ -158,7 +167,7 @@ FUENTES = [
     dict(archivo="proveedores_ficticios.csv", web="", carpeta="/Proveedores_Ficticios",
          nombre=r"proveedores", leer=leer_proveedores, minimo=500,
          cols=["NIT", "RAZON_SOCIAL", "RESOLUCION", "FECHA_RESOLUCION", "SECCIONAL",
-               "PUBLICACION", "FECHA_PUBLICACION", "OBSERVACION"]),
+               "PUBLICACION", "FECHA_PUBLICACION", "OBSERVACION", "ESTADO"]),
     dict(archivo="contadores_sancionados.csv", web="", carpeta="/Contadores_Sancionados_DIAN",
          nombre=r"contadores", leer=leer_contadores, minimo=10,
          cols=["CEDULA", "NOMBRE", "INSCRIPCION", "RESOLUCION", "SANCION",
@@ -168,7 +177,7 @@ FUENTES = [
          leer=leer_autorretenedores, minimo=2000,
          cols=["NIT", "RAZON_SOCIAL", "RESOLUCION", "FECHA_RESOLUCION"]),
     dict(archivo="tasa_mora.csv", web="/normatividad", carpeta="/normatividad/TIM",
-         nombre=r"moratorio|otros documentos", leer=leer_tasa_mora, minimo=200, intentos=6,
+         nombre=r"moratorio|otros documentos", leer=leer_tasa_mora, minimo=120, intentos=6,
          validar=validar_tasa, cols=["DESDE", "HASTA", "TASA_EA", "OBSERVACIONES"]),
 ]
 
