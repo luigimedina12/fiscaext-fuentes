@@ -1,2 +1,19 @@
 # fiscaext-fuentes
-Fuentes de datos publicas para FiscaEXT
+
+Listas públicas que usa FiscaEXT. Un robot de GitHub revisa la página de la DIAN de lunes a viernes a las 6:17 a. m. y publica solo lo que cambió.
+
+**Aquí solo van datos públicos.** Nunca casos, expedientes ni datos de contribuyentes investigados.
+
+| Archivo en `datos/` | Contenido | Origen |
+|---|---|---|
+| `proveedores_ficticios.csv` | Proveedores ficticios | PDF de la DIAN |
+| `contadores_sancionados.csv` | Contadores sancionados por la DIAN y la JCC | PDF de la DIAN |
+| `autorretenedores_renta.csv` | Autorretenedores de renta | PDF de la DIAN |
+| `tasa_mora.csv` | Tasa de interés moratorio por periodo | PDF de la DIAN |
+| `festivos.csv` | Festivos 2024-2035 y Día Cívico (`TIPO`) | Calculado desde la norma |
+| `manifiesto.csv` | Huella SHA-256, registros y origen de cada lista | |
+| `version.txt` | Fecha y hora UTC del último cambio | |
+
+Formato: CSV en UTF-8 con BOM, separado por `;`, fechas `aaaa-mm-dd` y decimales con punto.
+
+Si una lista no pasa la validación, se conserva la anterior y la ejecución queda en rojo en la pestaña **Actions**.
