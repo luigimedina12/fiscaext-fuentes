@@ -130,7 +130,7 @@ def leer_autorretenedores(pdf):
     return filas
 
 
-TASA_DESDE = "2007-01-01"
+TASA_DESDE = 2007
 
 
 def leer_tasa_mora(pdf):
@@ -140,7 +140,8 @@ def leer_tasa_mora(pdf):
             if len(f) < 3 or norm(f[0]) == "DESDE" or not any(norm(c) for c in f):
                 continue
             desde, hasta = fecha_iso(f[0]), fecha_iso(f[1])
-            if re.match(r"\d{4}-", hasta) and hasta < TASA_DESDE:
+            anios = re.findall(r"\d{4}", f"{f[0]} {f[1]}")
+            if anios and max(map(int, anios)) < TASA_DESDE:
                 continue  # los periodos viejos traen fechas mal escritas y no se usan
             m = re.fullmatch(r"(\d{1,3}(?:[.,]\d+)?)\s*%?", limpio(f[2]))
             if not (re.match(r"\d{4}-", desde) and re.match(r"\d{4}-", hasta) and m):
