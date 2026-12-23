@@ -311,6 +311,18 @@ def main():
     guardar("festivos.csv", texto_csv(["FECHA", "MOTIVO", "TIPO", "NORMA"], fest), len(fest),
             "Calculado: Ley 51 de 1983, Ley 2578 de 2026 y Decreto 500 de 2024", "")
 
+    # Agregados a mano, aparte de la lista oficial. Se omite el que la DIAN ya publique.
+    oficial = DATOS / "proveedores_ficticios.csv"
+    publicados = set()
+    if oficial.exists():
+        with oficial.open(encoding="utf-8-sig", newline="") as h:
+            publicados = {r["NIT"] for r in csv.DictReader(h, delimiter=";")}
+    with (Path(__file__).parent / "proveedores_complemento.csv").open(encoding="utf-8", newline="") as h:
+        cols, *extra = csv.reader(h, delimiter=";")
+    extra = [f for f in extra if f[0] not in publicados]
+    guardar("proveedores_complemento.csv", texto_csv(cols, extra), len(extra),
+            "Agregados a mano; no figuran en el PDF de la DIAN", "")
+
     filas = [[man[a][c] for c in COLS_MANIFIESTO] for a in sorted(man)]
     nuevo = texto_csv(COLS_MANIFIESTO, filas)
     ruta = DATOS / MANIFIESTO

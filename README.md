@@ -7,6 +7,7 @@ Listas públicas que usa FiscaEXT. Un robot de GitHub revisa la página de la DI
 | Archivo en `datos/` | Contenido | Origen |
 |---|---|---|
 | `proveedores_ficticios.csv` | Proveedores ficticios | PDF de la DIAN |
+| `proveedores_complemento.csv` | Proveedores que no figuran en el PDF de la DIAN (`ESTADO` = `COMPLEMENTO`) | Lista de FiscaHUB, a mano |
 | `contadores_sancionados.csv` | Contadores sancionados por la DIAN y la JCC | PDF de la DIAN |
 | `autorretenedores_renta.csv` | Autorretenedores de renta | PDF de la DIAN |
 | `tasa_mora.csv` | Tasa de interés moratorio por periodo | PDF de la DIAN |
