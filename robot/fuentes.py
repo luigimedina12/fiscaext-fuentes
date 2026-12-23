@@ -160,11 +160,14 @@ def leer_tasa_mora(pdf):
                 desde, hasta = TASA_ERRATAS[desde, hasta]
                 obs = f"{obs}. {nota}" if obs else nota
             filas.append([desde, hasta, m.group(1).replace(",", "."), "ORDINARIA", obs])
-    for f in filas:
-        if TRANSITORIA[0] <= f[0] and f[1] <= TRANSITORIA[1] and any(
-                g[0] <= f[0] and f[1] <= g[1] and abs(float(g[2]) / 2 - float(f[2])) < 0.02
-                for g in filas):
-            f[3] = "TRANSITORIA"
+    # En diciembre de 2022 el PDF trae las dos tasas; de enero a junio de 2023 solo la
+    # transitoria. La ordinaria de esos meses es el doble (la transitoria es el 50 %).
+    for f in [f for f in filas if TRANSITORIA[0] <= f[0] and f[1] <= TRANSITORIA[1]
+              and float(f[2]) < 25]:
+        f[3] = "TRANSITORIA"
+        if f[0] >= "2023-01-01":
+            filas.append([f[0], f[1], f"{float(f[2]) * 2:.2f}", "ORDINARIA",
+                          "Calculada: doble de la transitoria que publica la DIAN"])
     filas.sort(key=lambda f: (f[3], f[0]))
     return filas
 
