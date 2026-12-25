@@ -323,6 +323,11 @@ def main():
     guardar("proveedores_complemento.csv", texto_csv(cols, extra), len(extra),
             "Agregados a mano; no figuran en el PDF de la DIAN", "")
 
+    # La UVT se agrega a mano en robot/uvt.csv cuando sale la resolucion definitiva.
+    with (Path(__file__).parent / "uvt.csv").open(encoding="utf-8", newline="") as h:
+        cols, *uvt = csv.reader(h, delimiter=";")
+    guardar("uvt.csv", texto_csv(cols, uvt), len(uvt), "Resoluciones de la DIAN", "")
+
     filas = [[man[a][c] for c in COLS_MANIFIESTO] for a in sorted(man)]
     nuevo = texto_csv(COLS_MANIFIESTO, filas)
     ruta = DATOS / MANIFIESTO

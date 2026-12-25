@@ -12,6 +12,7 @@ Listas públicas que usa FiscaEXT. Un robot de GitHub revisa la página de la DI
 | `autorretenedores_renta.csv` | Autorretenedores de renta | PDF de la DIAN |
 | `tasa_mora.csv` | Tasa de interés moratorio por periodo | PDF de la DIAN |
 | `festivos.csv` | Festivos 2024-2035 y Día Cívico (`TIPO`) | Calculado desde la norma |
+| `uvt.csv` | UVT por año y su resolución | Se agrega a mano en `robot/uvt.csv` cuando sale la resolución definitiva |
 | `manifiesto.csv` | Huella SHA-256, registros y origen de cada lista | |
 | `version.txt` | Fecha y hora UTC del último cambio | |
 
