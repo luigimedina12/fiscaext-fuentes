@@ -5,3 +5,4 @@ festivos.csv;7707ffdf253d5beb20e6a24967f168dcfcd02bf4a317d1fb62ac46722c49bd5e;23
 proveedores_complemento.csv;ea68418e414041534363ff1fc5943bc46bea7d9d9d78a53c1fc67b5935a8db85;5;"Agregados a mano; no figuran en el PDF de la DIAN";;2026-12-23
 proveedores_ficticios.csv;5c1296ff7b90016353b1649f88be36cba0a1d256ba63ba40ab04c1c0f45c1a19;1130;https://www.dian.gov.co/Proveedores_Ficticios/proveedores-ficticios-18122026.pdf;2026-12-18;2026-12-23
 tasa_mora.csv;163ec87271a1e43ec5f79313041299f06c044636233b699fdd87b662bf8c9fbb;164;https://www.dian.gov.co/normatividad/TIM/Tasa-de-interes-moratorio-diciembre-2026.pdf;2026-12-01;2026-12-23
+uvt.csv;8a72793fcb080185b9396d990b4228f85cb237526c8f16fc1d9e9c61ba9e53aa;10;Resoluciones de la DIAN;;2026-12-25
